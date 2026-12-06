@@ -222,7 +222,9 @@ export default function SliderCaptcha({
     };
 
     useEffect(() => {
-        generatePuzzle();
+        const frame = requestAnimationFrame(generatePuzzle);
+
+        return () => cancelAnimationFrame(frame);
     }, [generatePuzzle]);
 
     useEffect(() => {

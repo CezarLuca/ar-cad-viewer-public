@@ -62,10 +62,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        // Initialize language from storage or browser preference
-        const initialLocale = getStoredLanguage();
-        setLocaleState(initialLocale);
-        setIsLoading(false);
+        const frame = requestAnimationFrame(() => {
+            const initialLocale = getStoredLanguage();
+            setLocaleState(initialLocale);
+            setIsLoading(false);
+        });
+
+        return () => cancelAnimationFrame(frame);
     }, []);
 
     const setLocale = (newLocale: string) => {

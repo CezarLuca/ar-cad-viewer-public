@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import QrCodeModal from "@/components/user-dashboard/QRCodeModal";
 import ModelScreenshots from "./ModelScreenshots";
 import { useTranslations } from "@/hooks/useTranslations";
@@ -39,6 +40,7 @@ const BurgerIcon = () => (
 );
 
 export default function UserModelsList() {
+    const router = useRouter();
     const [models, setModels] = useState<Model[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string>("");
@@ -174,9 +176,11 @@ export default function UserModelsList() {
                         <div
                             className="flex-grow cursor-pointer"
                             onClick={() => {
-                                window.location.href = `/ar?model=${encodeURIComponent(
-                                    model.blob_url
-                                )}`;
+                                router.push(
+                                    `/ar?model=${encodeURIComponent(
+                                        model.blob_url
+                                    )}`
+                                );
                             }}
                         >
                             <div className="mb-3 flex-grow">

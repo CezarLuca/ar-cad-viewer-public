@@ -138,7 +138,7 @@ const ARScene: React.FC = () => {
 
     return (
         <div className="relative h-full w-full bg-black">
-            {isARActive && cubeRef.current && !loadError && (
+            {isARActive && !loadError && (
                 <TrackedObject object={cubeRef} />
             )}
             <img

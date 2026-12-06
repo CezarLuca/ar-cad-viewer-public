@@ -1,7 +1,7 @@
 "use client";
 
 import { Environment, Grid, OrbitControls } from "@react-three/drei";
-import { useRef, useEffect, RefObject } from "react";
+import { RefObject } from "react";
 import { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { DoubleSide } from "three";
 import CADModel from "./CADModel";
@@ -13,18 +13,6 @@ interface Regular3DSceneProps {
 export default function Regular3DScene({
     orbitControlsRef,
 }: Regular3DSceneProps) {
-    const localControlsRef = useRef<OrbitControlsImpl | null>(null);
-
-    // If an external ref is provided, sync it with our local ref
-    useEffect(() => {
-        if (orbitControlsRef && localControlsRef.current) {
-            // Use type assertion to handle the readonly constraint of RefObject
-            (
-                orbitControlsRef as { current: OrbitControlsImpl | null }
-            ).current = localControlsRef.current;
-        }
-    }, [orbitControlsRef]);
-
     return (
         <>
             <CADModel />
@@ -54,7 +42,7 @@ export default function Regular3DScene({
 
             {/* Orbit controls for camera */}
             <OrbitControls
-                ref={localControlsRef}
+                ref={orbitControlsRef}
                 enablePan={true}
                 enableZoom={true}
                 enableRotate={true}

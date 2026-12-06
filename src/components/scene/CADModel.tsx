@@ -10,7 +10,7 @@ import {
 } from "three";
 import { useGLTF, useTexture } from "@react-three/drei";
 import { GLTF } from "three-stdlib";
-import { useRef, useEffect, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useModelConfig } from "@/context/ModelConfigContext";
 import { useModelUrl } from "@/context/ModelUrlContext";
@@ -73,52 +73,36 @@ export default function CADModel() {
     const meshRef = useRef<Mesh>(null!);
     const { config } = useModelConfig();
     const { nodes, materials } = useGLTF(modelUrl) as unknown as GLTFResult;
-    const [mainMesh, setMainMesh] = useState<Mesh | null>(null);
-    const [mainMaterial, setMainMaterial] = useState<Material | null>(null);
-
     const [metalnessMap, roughnessMap] = useTexture([
         "/textures/metalness.jpg",
         "/textures/roughness.jpg",
     ]);
 
-    useEffect(() => {
-        if (nodes) {
-            const firstMeshKey = Object.keys(nodes).find(
-                (key) => nodes[key].isMesh
-            );
-            if (firstMeshKey) {
-                const mesh = nodes[firstMeshKey];
-                setMainMesh(mesh);
-
-                let potentialMaterial: Material | null = null;
-                if (mesh.material) {
-                    if (Array.isArray(mesh.material)) {
-                        potentialMaterial =
-                            mesh.material.length > 0 ? mesh.material[0] : null;
-                    } else {
-                        potentialMaterial = mesh.material;
-                    }
-                } else if (materials && materials[mesh.name]) {
-                    potentialMaterial = materials[mesh.name];
-                }
-
-                if (isMaterialMonochrome(potentialMaterial)) {
-                    // console.log("Monochrome material detected for mesh:", firstMeshKey, ". Using default material.");
-                    setMainMaterial(null); // Fallback to default material
-                } else {
-                    setMainMaterial(potentialMaterial);
-                }
-            } else {
-                console.error("No mesh found in the loaded model");
-                console.log("Available nodes:", Object.keys(nodes));
-                setMainMesh(null); // Ensure mainMesh is null if not found
-                setMainMaterial(null); // Ensure mainMaterial is null if no mesh
-            }
-        } else {
-            setMainMesh(null);
-            setMainMaterial(null);
+    const { mainMesh, mainMaterial } = useMemo(() => {
+        const firstMeshKey = Object.keys(nodes).find(
+            (key) => nodes[key].isMesh
+        );
+        if (!firstMeshKey) {
+            console.error("No mesh found in the loaded model");
+            console.log("Available nodes:", Object.keys(nodes));
+            return { mainMesh: null, mainMaterial: null };
         }
-    }, [nodes, materials]); // modelUrl is implicitly a dependency of useGLTF which provides nodes/materials
+
+        const mesh = nodes[firstMeshKey];
+        let material: Material | null = null;
+        if (Array.isArray(mesh.material)) {
+            material = mesh.material[0] ?? null;
+        } else if (mesh.material) {
+            material = mesh.material;
+        } else if (materials[mesh.name]) {
+            material = materials[mesh.name];
+        }
+
+        return {
+            mainMesh: mesh,
+            mainMaterial: isMaterialMonochrome(material) ? null : material,
+        };
+    }, [materials, nodes]);
 
     // Use the position from context with smooth transitions
     useFrame(() => {

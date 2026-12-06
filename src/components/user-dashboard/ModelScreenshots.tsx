@@ -40,9 +40,11 @@ export default function ModelScreenshots({ modelId }: ModelScreenshotsProps) {
             } else {
                 setScreenshots([]);
             }
+            setActiveIndex(0);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unknown error");
             setScreenshots([]);
+            setActiveIndex(0);
         } finally {
             setLoading(false);
         }
@@ -78,13 +80,12 @@ export default function ModelScreenshots({ modelId }: ModelScreenshotsProps) {
     }, []);
 
     useEffect(() => {
-        fetchScreenshots();
-    }, [fetchScreenshots]);
+        const timeout = window.setTimeout(() => {
+            void fetchScreenshots();
+        }, 0);
 
-    // Reset active index whenever screenshots change
-    useEffect(() => {
-        setActiveIndex(0);
-    }, [screenshots]);
+        return () => window.clearTimeout(timeout);
+    }, [fetchScreenshots]);
 
     // Auto-rotate images for touch devices
     useEffect(() => {
